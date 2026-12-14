@@ -30,7 +30,7 @@ h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(24px,3vw,32px)}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 16px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.w{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px;border-radius:8px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.w{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 6px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .w:hover{background:light-dark(#f3f5fa,#20253a)}
 .w input{appearance:none;width:20px;height:20px;flex:none;margin:0;border:2px solid var(--line);border-radius:5px;display:grid;place-items:center;cursor:pointer;background:var(--card)}
 .w input:checked{background:var(--ink);border-color:var(--ink)}
@@ -162,6 +162,16 @@ function render(items){
 }
 function updCount(){$("count").textContent="Отмечено: "+$("grid").querySelectorAll("input:checked").length+" из "+current.length}
 $("grid").addEventListener("change",updCount);
+// let words be selected/copied without toggling the checkbox
+$("grid").addEventListener("click",e=>{
+  if(e.target.tagName==="INPUT")return;
+  const sel=String(window.getSelection()||"").trim();
+  if(sel||e.detail>1)e.preventDefault();
+});
+$("grid").addEventListener("dblclick",e=>{
+  const lab=e.target.closest(".w");if(!lab||e.target.tagName==="INPUT")return;
+  const box=lab.querySelector("input");box.checked=!box.checked;updCount();
+});
 
 function collect(){
   const boxes=$("grid").querySelectorAll("input");
